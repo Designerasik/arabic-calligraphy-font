@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="bn-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arabic Calligraphy Font</title>
+<style>
+@font-face { font-family: "Arabic Calligraphy Font"; src: url("fonts/ArabicCalligraphyFont-Regular.woff2") format("woff2"), url("fonts/ArabicCalligraphyFont-Regular.ttf") format("truetype"); }
+* { box-sizing: border-box; }
+body { margin: 0; background: #04161b; color: #e9e2d0; font: 16px/1.5 "Segoe UI", sans-serif; }
+main { max-width: 1000px; margin: auto; padding: 24px 16px 48px; }
+.ar { font-family: "Arabic Calligraphy Font", "Segoe UI", sans-serif; direction: rtl; }
+#show { min-height: 1.75em; padding: .1em .15em .45em; text-align: center; line-height: 1.4; overflow-wrap: anywhere;
+  background: linear-gradient(100deg, #b9822f, #f6d586 35%, #d79d3e 60%, #f9e0a0 80%, #b9822f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 16px 0; }
+input[type=text] { flex: 1 1 260px; min-width: 0; font-size: 36px; padding: 4px 16px 12px; background: #0b252c; color: inherit; border: 1px solid #47636a; border-radius: 6px; }
+input { accent-color: #d79d3e; }
+label { display: flex; gap: 8px; align-items: center; }
+#warn { min-height: 1.5em; color: #ffb59c; }
+.samples { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.samples button { font-size: 26px; line-height: 1.6; padding: 0 14px 6px; background: #0b252c; color: inherit; border: 1px solid #47636a; border-radius: 6px; cursor: pointer; }
+.samples button:hover, .samples button:focus-visible { border-color: #d79d3e; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: center; }
+th { font-weight: 400; color: #a9b9b8; padding: 8px; }
+td { font-size: 64px; line-height: 1.7; border-top: 1px solid #21424a; padding: 0 12px 12px; }
+</style>
+</head>
+<body>
+<main>
+  <div id="show" class="ar" lang="ar"></div>
+  <div class="controls">
+    <input id="text" class="ar" type="text" lang="ar" value="غبقة" aria-label="Arabic lekha">
+    <label><input id="swash" type="checkbox" checked> Lomba tan (ss01)</label>
+    <label>Size <input id="size" type="range" min="60" max="320" value="230"></label>
+  </div>
+  <div id="warn" role="status"></div>
+  <div class="samples" id="samples"></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Shesh</th><th>Majh</th><th>Shuru</th><th>Eka</th></tr></thead>
+    <tbody id="forms" class="ar" style="direction:ltr" lang="ar"></tbody>
+  </table></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id), J = '\u200d';
+const LETTERS = 'ابتثجحخدذرزسشصضطظعغفقكلمنهويىءةآأإؤئ', TWO = 'ادذرزوىةآأإؤ';
+const HAVE = new Set(LETTERS + '٠١٢٣٤٥٦٧٨٩ـ،؛؟.:!()-\u064b\u064c\u064d\u064e\u064f\u0650\u0651\u0652\u0670\u200c\u200d\u00a0 ');
+for (const s of ['غبقة', 'السلام عليكم', 'الخط العربي الجميل', 'مُحَمَّدٌ كِتَابٌ لَا رَبِّكَ', 'لا لأ لإ لآ', '٠١٢٣٤٥٦٧٨٩']) {
+  const b = document.createElement('button'); b.className = 'ar'; b.lang = 'ar'; b.textContent = s;
+  b.onclick = () => { $('text').value = s; draw(); }; $('samples').append(b);
+}
+for (const c of LETTERS) {
+  const row = $('forms').insertRow(), two = TWO.includes(c);
+  if (c === 'ء') { for (const t of ['–', '–', '–', c]) row.insertCell().textContent = t; continue; }
+  for (const t of [J + c, two ? '–' : J + c + J, two ? '–' : c + J, c]) row.insertCell().textContent = t;
+}
+function draw() {
+  const t = $('text').value;
+  $('show').textContent = t;
+  $('show').style.fontSize = `min(${$('size').value}px, 34vw)`;
+  $('show').style.fontFeatureSettings = $('swash').checked ? '"ss01"' : 'normal';
+  const missing = [...new Set(t)].filter((c) => !HAVE.has(c));
+  $('warn').textContent = missing.length ? `Ei horof gulo ekhono font-e nei, onno font-e dekhacche: ${missing.join(' ')}` : '';
+}
+for (const id of ['text', 'swash', 'size']) $(id).addEventListener('input', draw);
+draw();
+</script>
+</body>
+</html>
